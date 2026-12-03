@@ -1,0 +1,75 @@
+name: Weekly Supabase reminder
+
+# Every Monday morning (New Zealand time), opens a GitHub issue reminding you to log into the
+# Supabase dashboard. GitHub emails you about new issues on your own repo, so this lands in your
+# inbox. The issue includes a health check of the automatic keep-alive. Last week's reminder
+# issue is closed so only one stays open.
+#
+# It also re-enables both scheduled workflows each week. GitHub turns off scheduled workflows in
+# public repos after 60 days without a commit, which would silently stop the keep-alive.
+on:
+  schedule:
+    - cron: "47 19 * * 0" # Sunday 19:47 UTC = Monday 8:47am NZDT (7:47am NZST in winter)
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  actions: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep scheduled workflows switched on
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for wf in supabase-keepalive.yml supabase-reminder.yml; do
+            gh api -X PUT "repos/${REPO}/actions/workflows/${wf}/enable" && echo "enabled ${wf}"
+          done
+
+      - name: Check keep-alive health
+        id: health
+        env:
+          SUPABASE_URL: https://fwtkgtokyurntzzsqgwc.supabase.co
+          SUPABASE_KEY: sb_publishable_HZ9IEPcCW_2MjD-i5dVILA_1r-_w5FX
+        run: |
+          set -uo pipefail
+          since=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          code=$(curl -sS --retry 3 --retry-all-errors --retry-delay 10 -o /tmp/pings.json -w "%{http_code}" \
+            -H "apikey: ${SUPABASE_KEY}" -H "Authorization: Bearer ${SUPABASE_KEY}" \
+            "${SUPABASE_URL}/rest/v1/keep_alive_pings?select=pinged_at&pinged_at=gte.${since}&order=pinged_at.desc") || code=000
+          if [ "${code}" = "200" ]; then
+            count=$(jq length /tmp/pings.json)
+            last=$(jq -r '.[0].pinged_at // "never"' /tmp/pings.json)
+            if [ "${count}" -ge 30 ]; then
+              status="✅ Healthy: ${count} automatic keep-alive pings in the last 7 days (about 42 expected). Last one: ${last} UTC."
+            else
+              status="⚠️ Fewer keep-alive pings than expected: ${count} in the last 7 days (about 42 expected). Last one: ${last} UTC. Check the Supabase keep-alive workflow under the Actions tab."
+            fi
+          else
+            status="🚨 Could not reach the database (HTTP ${code}). The project may be paused. Open the dashboard and click Restore if it is."
+          fi
+          echo "${status}"
+          echo "status=${status}" >> "$GITHUB_OUTPUT"
+
+      - name: Open this week's reminder and close last week's
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          STATUS: ${{ steps.health.outputs.status }}
+        run: |
+          set -euo pipefail
+          gh label create supabase-reminder --repo "${REPO}" --color C5DEF5 \
+            --description "Weekly Supabase login reminder" 2>/dev/null || true
+          for n in $(gh issue list --repo "${REPO}" --label supabase-reminder --state open --json number --jq '.[].number'); do
+            gh issue close "${n}" --repo "${REPO}" --comment "Superseded by this week's reminder."
+          done
+          body=$(printf '%s\n\n%s\n\n%s\n\n%s' \
+            "${STATUS}" \
+            "Please open the Supabase dashboard and click around for a minute. Visiting the project counts as activity and helps keep the free plan from pausing it:" \
+            "👉 https://supabase.com/dashboard/project/fwtkgtokyurntzzsqgwc" \
+            "Close this issue once you've logged in, or just leave it; next week's reminder closes it automatically.")
+          gh issue create --repo "${REPO}" --label supabase-reminder \
+            --title "Reminder: log into Supabase ($(date -u +'%-d %b %Y'))" --body "${body}"
