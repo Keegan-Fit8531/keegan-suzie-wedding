@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/planner.css" />
 </head>
 <body class="host-page">
   <a class="skip-link" href="#host-main">Skip to content</a>
@@ -38,6 +39,12 @@
     </section>
 
     <section data-host-app hidden>
+      <nav class="host-tabs" aria-label="Dashboard" data-host-tabs>
+        <a class="host-tab" href="#guests" data-host-tab="guests" aria-current="page">Guests</a>
+        <a class="host-tab" href="#planner" data-host-tab="planner">Planner</a>
+      </nav>
+
+      <div data-host-panel="guests">
       <nav class="host-jump" aria-label="Dashboard sections">
         <a href="#host-overview">Overview</a>
         <a href="#family-groom" data-jump-family="groom" hidden>Keegan’s family</a>
@@ -119,6 +126,12 @@
         <p>These appear only when an invitation includes a bridesmaid, maid of honor, groomsman, or best man. You can fill them in later.</p>
         <div data-brief-list></div>
       </section>
+      </div>
+
+      <div data-host-panel="planner" hidden>
+        <nav class="host-jump planner-nav" aria-label="Planner sections" data-planner-nav></nav>
+        <div class="planner" data-planner-root></div>
+      </div>
     </section>
   </main>
 
@@ -168,5 +181,6 @@
   </dialog>
   <script src="js/qrcode.min.js"></script>
   <script src="js/host.js"></script>
+  <script type="module" src="js/planner/main.js"></script>
 </body>
 </html>

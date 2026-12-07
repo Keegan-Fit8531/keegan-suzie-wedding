@@ -3,3 +3,4 @@ invite-preview/
 embeds/
 deploy/
 *.pdf
+.preview/
