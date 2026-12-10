@@ -96,7 +96,7 @@ function statusMarkup() {
   }
   if (state.status === 'nopin') {
     return `<div class="host-empty planner-missing"><h2>The planner doesn’t know your PIN yet</h2>
-      <p>The guest list took your PIN, but the planner checks its own copy, which hasn’t been set. tools/README.md (Going live, step 2) says how.</p>
+      <p>The guest list took your PIN, but the planner checks its own copy, which hasn’t been set. tools/README.md (The live planner, Change the host PIN) says how.</p>
       <button class="host-action" type="button" data-action="retry">Try again</button></div>`;
   }
   if (state.status === 'error') {

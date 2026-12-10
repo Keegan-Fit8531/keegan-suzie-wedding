@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Local preview of the wedding site with the Planner tab working, before anything goes live.
+// Local preview of the wedding site with the Planner tab working, to try a change before it goes live.
 //
 //   node tools/preview.mjs            your real guest list, read from the live site (never changed)
 //   node tools/preview.mjs --sample   made-up guests, PIN 1234, no connection needed

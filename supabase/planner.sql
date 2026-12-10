@@ -1,7 +1,7 @@
 -- Wedding planner: the Planner tab of the host dashboard (host.html → js/planner/).
--- Not live yet: try it first with the local preview (tools/README.md), which runs the same rules in JavaScript
--- (tools/preview/backend.mjs). To go live, run this whole file once in the SQL editor (tools/README.md → Going live).
--- Running it again is safe.
+-- Live: applied to the wedding project as the migration "wedding_planner". To change it, edit this file and the
+-- preview's copy of the same rules (tools/preview/backend.mjs), try it in the local preview (tools/README.md), then
+-- run the whole file again in the SQL editor. Running it again is safe.
 --
 -- Like the rest of this project, the tables have row level security on and no policies: nothing reads or
 -- writes them directly. Everything goes through the security definer functions below, which check either

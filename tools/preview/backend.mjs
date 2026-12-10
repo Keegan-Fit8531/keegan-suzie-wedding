@@ -1,5 +1,5 @@
 // A stand-in for the planner's Supabase functions (supabase/planner.sql), so the Planner tab can be tried on
-// this computer before anything goes live. Same function names, arguments, replies and errors; the data is
+// this computer before a change goes live. Same function names, arguments, replies and errors; the data is
 // kept in one JSON file by tools/preview.mjs. Keep the two in step: a change to one is a change to both.
 
 import { randomUUID } from 'node:crypto';
