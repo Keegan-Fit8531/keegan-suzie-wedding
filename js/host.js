@@ -1,5 +1,6 @@
 (() => {
-  const SUPABASE_URL = "https://fwtkgtokyurntzzsqgwc.supabase.co";
+  // The local preview (tools/preview.mjs) serves its own copy of these functions, so nothing live changes.
+  const SUPABASE_URL = window.WEDDING_PREVIEW?.api || "https://fwtkgtokyurntzzsqgwc.supabase.co";
   const SUPABASE_KEY = "sb_publishable_HZ9IEPcCW_2MjD-i5dVILA_1r-_w5FX";
   const login = document.querySelector("[data-host-login]");
   const app = document.querySelector("[data-host-app]");
@@ -437,6 +438,9 @@
       return `<article class="brief-card"><p class="section__eyebrow section__eyebrow--caps">${side === "bride" ? "Bridesmaids" : "Groomsmen"}</p><h3>${escapeHtml(brief.title || "")}</h3><p>${escapeHtml(brief.body || "")}</p><button type="button" class="text-link" data-edit-brief="${side}">Edit brief</button></article>`;
     }).join("");
     bindActions();
+    // The Planner tab (js/planner/main.js) uses the same PIN and guest list.
+    window.hostDashboard = { pin, dashboard };
+    window.dispatchEvent(new CustomEvent("host:dashboard", { detail: window.hostDashboard }));
   };
 
   const bindActions = () => {
